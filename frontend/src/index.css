@@ -1,0 +1,200 @@
+
+@import "tailwindcss";
+
+/* ========================================
+   NEXUS GLOBAL THEME
+======================================== */
+
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #e5e7eb;
+  background: #050807;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --nexus-bg: #050807;
+  --nexus-panel: #0a110e;
+  --nexus-green: #00ff9d;
+  --nexus-muted: #929c97;
+}
+
+/* ========================================
+   GLOBAL RESET
+   Tailwind Preflight handles margin/padding.
+   Do not add an unlayered universal reset.
+======================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-width: 320px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--nexus-bg);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--nexus-green);
+  color: #000;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========================================
+   SCROLLBAR
+======================================== */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050807;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #087b50;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nexus-green);
+}
+
+/* ========================================
+   REUSABLE CONTAINERS
+======================================== */
+
+.nexus-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 6vw, 90px);
+}
+
+/* Hero layout spacing */
+.hero-content {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 0;
+  min-width: 0;
+}
+/* ========================================
+   BACKGROUND EFFECTS
+======================================== */
+
+.nexus-grid-bg,
+.animated-grid {
+  background-image:
+    linear-gradient(
+      rgba(0, 255, 157, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(0, 255, 157, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 55px 55px;
+}
+
+.ambient-glow {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: rgba(0, 255, 157, 0.10);
+  filter: blur(110px);
+  pointer-events: none;
+  animation: ambientPulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes ambientPulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 0.75;
+    transform: scale(1.12);
+  }
+}
+
+/* ========================================
+   NEON GLOW
+======================================== */
+
+.nexus-glow {
+  box-shadow:
+    0 0 20px rgba(0, 255, 157, 0.08),
+    0 0 60px rgba(0, 255, 157, 0.04);
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 85px;
+  }
+
+  .nexus-container,
+  .hero-content {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nexus-container,
+  .hero-content {
+    padding-inline: 18px;
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
