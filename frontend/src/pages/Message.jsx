@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:8000/api/contact/";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8000/api"}/contact/`;
 
 function Message() {
   const [formData, setFormData] = useState({

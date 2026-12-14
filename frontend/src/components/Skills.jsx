@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import { Sparkles, RefreshCw } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000/api/skills/";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8000/api"}/skills/`;
 
 function Skills() {
   const [skills, setSkills] = useState([]);

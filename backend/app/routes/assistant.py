@@ -29,7 +29,23 @@ router = APIRouter(
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
-client = genai.Client(api_key=API_KEY) if API_KEY else None
+client = (
+    genai.Client(
+        api_key=API_KEY,
+        http_options=types.HttpOptions(
+            timeout=120000,
+            retry_options=types.HttpRetryOptions(
+                attempts=7,
+                initial_delay=1.0,
+                max_delay=60.0,
+                exp_base=2.0,
+                http_status_codes=[408, 429, 500, 502, 503, 504],
+            ),
+        ),
+    )
+    if API_KEY
+    else None
+)
 
 
 # Keep your existing SYSTEM_INSTRUCTION here.
