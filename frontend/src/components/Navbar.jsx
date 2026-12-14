@@ -21,64 +21,84 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-
+  const [navigationKey, setNavigationKey] = useState(0);
   const location = useLocation();
 
   const isContactPage = location.pathname === "/contact";
   const isWorkPage = location.pathname === "/work";
 
-  // Scroll detection and active section
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 30);
-    };
 
-    handleScroll();
+useEffect(() => {
+  const handleScroll = () => {
+    setScrolled(window.scrollY > 30);
+  };
 
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
+  handleScroll();
 
-    const sectionIds = isContactPage
-      ? []
-      : isWorkPage
-        ? ["projects", "skills"]
-        : ["home", "about"];
+  window.addEventListener("scroll", handleScroll, {
+    passive: true,
+  });
 
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
+  const sectionIds = isContactPage
+    ? []
+    : isWorkPage
+      ? ["skills", "projects"]
+      : ["home", "about"];
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) =>
-              b.intersectionRatio - a.intersectionRatio
-          );
-
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -60% 0px",
-        threshold: [0, 0.1, 0.25, 0.5],
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
+  const updateActiveSection = () => {
     if (isContactPage) {
       setActiveSection("contact");
+      return;
     }
 
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      observer.disconnect();
-    };
-  }, [location.pathname, isContactPage, isWorkPage]);
+    if (location.hash) {
+      const hash = location.hash.replace("#", "");
+      setActiveSection(hash);
+      return;
+    }
+
+    const visible = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean)
+      .map((element) => ({
+        id: element.id,
+        distance: Math.abs(
+          element.getBoundingClientRect().top - 120
+        ),
+      }))
+      .sort((a, b) => a.distance - b.distance);
+
+    if (visible.length > 0) {
+      setActiveSection(visible[0].id);
+    }
+  };
+
+  updateActiveSection();
+
+  const observer = new IntersectionObserver(
+    updateActiveSection,
+    {
+      rootMargin: "-100px 0px -55% 0px",
+      threshold: [0, 0.1, 0.25, 0.5],
+    }
+  );
+
+  sectionIds.forEach((id) => {
+    const element = document.getElementById(id);
+    if (element) observer.observe(element);
+  });
+
+  return () => {
+    window.removeEventListener("scroll", handleScroll);
+    observer.disconnect();
+  };
+}, [
+  location.pathname,
+  location.hash,
+  isContactPage,
+  isWorkPage,
+  navigationKey,
+]);
 
  // Smooth section navigation with fixed navbar offset
 useEffect(() => {

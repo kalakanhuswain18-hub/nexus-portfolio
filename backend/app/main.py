@@ -1,12 +1,24 @@
 
 from contextlib import asynccontextmanager
-
+from app.routes.conversations import router as conversations_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
-from app.routes.contact import router as contact_router
+
 from app.database import engine, Base
-from app.models import Project, Skill, Experience, ContactMessage
+from app.models import (
+    Project,
+    Skill,
+    Experience,
+    ContactMessage,
+    Conversation,
+    ChatMessage
+)
+
+from app.routes.contact import router as contact_router
+from app.routes.projects import router as projects_router
+from app.routes.skills import router as skills_router
+from app.routes.assistant import router as assistant_router
 
 
 @asynccontextmanager
@@ -22,6 +34,7 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -29,12 +42,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-from app.routes.projects import router as projects_router
-from app.routes.skills import router as skills_router
 
+
+# API Routes
 app.include_router(projects_router)
 app.include_router(skills_router)
 app.include_router(contact_router)
+app.include_router(assistant_router)
+app.include_router(conversations_router)
+
 @app.get("/")
 def root():
     return {

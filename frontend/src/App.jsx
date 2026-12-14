@@ -8,6 +8,7 @@ import Contact from "./components/Contact";
 
 import Work from "./pages/Work";
 import Message from "./pages/Message";
+import NEXA from "./components/NEXA";
 
 function Home() {
   return (
@@ -52,6 +53,9 @@ function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/message" element={<MessagePage />} />
       </Routes>
+
+      {/* Global NEXA Assistant */}
+      <NEXA />
     </BrowserRouter>
   );
 }
