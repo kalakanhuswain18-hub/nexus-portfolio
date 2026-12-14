@@ -41,6 +41,7 @@ app.add_middleware(
     "http://localhost",
     "http://127.0.0.1",
     "http://localhost:5173",
+    "https://nexus-portfolio-mocha-xi.vercel.app",
 ],
     allow_credentials=True,
     allow_methods=["*"],
