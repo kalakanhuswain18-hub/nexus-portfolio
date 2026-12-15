@@ -1,9 +1,10 @@
 
 import os
-import smtplib
+import json
 import logging
+import urllib.request
+import urllib.error
 
-from email.message import EmailMessage
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -13,21 +14,24 @@ logger = logging.getLogger(__name__)
 
 def send_contact_notification(visitor_name, visitor_email, subject, message):
 
-    smtp_email = os.getenv("SMTP_EMAIL")
-    smtp_password = os.getenv("SMTP_APP_PASSWORD")
+    api_key = os.getenv("RESEND_API_KEY")
     receiver_email = os.getenv("CONTACT_RECEIVER_EMAIL")
 
-    if not all([smtp_email, smtp_password, receiver_email]):
-        logger.error("SMTP configuration is incomplete.")
+    sender_email = os.getenv(
+        "RESEND_FROM_EMAIL",
+        "onboarding@resend.dev"
+    )
+
+    if not all([api_key, receiver_email]):
+        logger.error("Resend configuration is incomplete.")
         return False
 
-    email = EmailMessage()
-    email["Subject"] = f"NEXUS Portfolio: {subject}"
-    email["From"] = smtp_email
-    email["To"] = receiver_email
-    email["Reply-To"] = visitor_email
-
-    email.set_content(f"""
+    payload = {
+        "from": f"NEXUS Portfolio <{sender_email}>",
+        "to": [receiver_email],
+        "reply_to": visitor_email,
+        "subject": f"NEXUS Portfolio: {subject}",
+        "text": f"""
 New contact message received!
 
 Name: {visitor_name}
@@ -36,24 +40,35 @@ Subject: {subject}
 
 Message:
 {message}
-""")
+"""
+    }
 
     try:
-        with smtplib.SMTP(
-            os.getenv("SMTP_HOST", "smtp.gmail.com"),
-            int(os.getenv("SMTP_PORT", "587")),
-            timeout=20
-        ) as server:
+        data = json.dumps(payload).encode("utf-8")
 
-            server.ehlo()
-            server.starttls()
-            server.ehlo()
+        request = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=data,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            },
+            method="POST"
+        )
 
-            server.login(smtp_email, smtp_password)
-            server.send_message(email)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            result = json.loads(response.read().decode("utf-8"))
 
-        logger.info("Contact notification email sent successfully.")
+        logger.info(
+            "Resend email sent successfully. ID: %s",
+            result.get("id")
+        )
         return True
+
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode("utf-8", errors="replace")
+        logger.error("Resend API error %s: %s", error.code, error_body)
+        return False
 
     except Exception:
         logger.exception("Failed to send contact notification email.")
