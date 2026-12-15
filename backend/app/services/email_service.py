@@ -50,9 +50,11 @@ Message:
             "https://api.resend.com/emails",
             data=data,
             headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json"
-            },
+    "Authorization": f"Bearer {api_key}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "NEXUS-Portfolio/1.0"
+},
             method="POST"
         )
 
